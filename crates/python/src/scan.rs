@@ -63,7 +63,7 @@ fn scan_files(
     num_threads: Option<usize>,
 ) -> PyResult<std::collections::HashMap<String, Vec<PyPotentialSecret>>> {
     // Release GIL during Rust-side scanning
-    let results = py.allow_threads(|| engine::scan::scan_files(&filenames, num_threads));
+    let results = py.detach(|| engine::scan::scan_files(&filenames, num_threads));
 
     Ok(results
         .into_iter()

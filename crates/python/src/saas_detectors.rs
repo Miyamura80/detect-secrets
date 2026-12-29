@@ -55,7 +55,7 @@ fn json_value_to_pydict<'py>(
 
 macro_rules! py_detector {
     ($py_name:ident, $py_str:literal, $inner_type:ty) => {
-        #[pyclass(name = $py_str)]
+        #[pyclass(name = $py_str, from_py_object)]
         #[derive(Clone)]
         pub struct $py_name {
             inner: $inner_type,

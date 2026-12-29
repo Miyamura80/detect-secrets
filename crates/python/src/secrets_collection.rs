@@ -13,7 +13,7 @@ use crate::potential_secret::PyPotentialSecret;
 /// Python-visible wrapper around the Rust `SecretsCollection`.
 ///
 /// Exposed as `detect_secrets_rs.SecretsCollection`.
-#[pyclass(name = "SecretsCollection")]
+#[pyclass(name = "SecretsCollection", from_py_object)]
 #[derive(Clone)]
 pub struct PySecretsCollection {
     inner: SecretsCollection,
@@ -94,7 +94,7 @@ impl PySecretsCollection {
     #[pyo3(signature = (filenames, num_threads=None))]
     fn scan_files(&mut self, py: Python<'_>, filenames: Vec<String>, num_threads: Option<usize>) {
         // Release GIL during Rust-side parallel scanning
-        let results = py.allow_threads(|| engine::scan::scan_files(&filenames, num_threads));
+        let results = py.detach(|| engine::scan::scan_files(&filenames, num_threads));
 
         for (filename, secrets) in results {
             let set = self.inner.data.entry(filename).or_default();
@@ -273,9 +273,9 @@ fn py_to_json_value(obj: &Bound<'_, PyAny>) -> PyResult<Value> {
             .unwrap_or(Value::Null))
     } else if let Ok(s) = obj.extract::<String>() {
         Ok(Value::String(s))
-    } else if let Ok(dict) = obj.downcast::<PyDict>() {
+    } else if let Ok(dict) = obj.cast::<PyDict>() {
         pydict_to_json_value(dict)
-    } else if let Ok(list) = obj.downcast::<PyList>() {
+    } else if let Ok(list) = obj.cast::<PyList>() {
         let arr: Vec<Value> = list
             .iter()
             .map(|item| py_to_json_value(&item))

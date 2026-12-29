@@ -50,7 +50,7 @@ fn json_value_to_pydict<'py>(
 // AWSKeyDetector
 // ---------------------------------------------------------------------------
 
-#[pyclass(name = "AWSKeyDetector")]
+#[pyclass(name = "AWSKeyDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PyAWSKeyDetector {
     inner: cloud_detectors::AWSKeyDetector,
@@ -90,7 +90,7 @@ impl PyAWSKeyDetector {
 // AzureStorageKeyDetector
 // ---------------------------------------------------------------------------
 
-#[pyclass(name = "AzureStorageKeyDetector")]
+#[pyclass(name = "AzureStorageKeyDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PyAzureStorageKeyDetector {
     inner: cloud_detectors::AzureStorageKeyDetector,
@@ -130,7 +130,7 @@ impl PyAzureStorageKeyDetector {
 // ArtifactoryDetector
 // ---------------------------------------------------------------------------
 
-#[pyclass(name = "ArtifactoryDetector")]
+#[pyclass(name = "ArtifactoryDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PyArtifactoryDetector {
     inner: cloud_detectors::ArtifactoryDetector,
@@ -170,7 +170,7 @@ impl PyArtifactoryDetector {
 // CloudantDetector
 // ---------------------------------------------------------------------------
 
-#[pyclass(name = "CloudantDetector")]
+#[pyclass(name = "CloudantDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PyCloudantDetector {
     inner: cloud_detectors::CloudantDetector,
@@ -210,7 +210,7 @@ impl PyCloudantDetector {
 // IbmCloudIamDetector
 // ---------------------------------------------------------------------------
 
-#[pyclass(name = "IbmCloudIamDetector")]
+#[pyclass(name = "IbmCloudIamDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PyIbmCloudIamDetector {
     inner: cloud_detectors::IbmCloudIamDetector,
@@ -250,7 +250,7 @@ impl PyIbmCloudIamDetector {
 // IbmCosHmacDetector
 // ---------------------------------------------------------------------------
 
-#[pyclass(name = "IbmCosHmacDetector")]
+#[pyclass(name = "IbmCosHmacDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PyIbmCosHmacDetector {
     inner: cloud_detectors::IbmCosHmacDetector,
@@ -290,7 +290,7 @@ impl PyIbmCosHmacDetector {
 // SoftlayerDetector
 // ---------------------------------------------------------------------------
 
-#[pyclass(name = "SoftlayerDetector")]
+#[pyclass(name = "SoftlayerDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PySoftlayerDetector {
     inner: cloud_detectors::SoftlayerDetector,

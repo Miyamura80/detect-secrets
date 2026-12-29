@@ -48,7 +48,7 @@ fn json_value_to_pydict<'py>(
 // BasicAuthDetector
 // ---------------------------------------------------------------------------
 
-#[pyclass(name = "BasicAuthDetector")]
+#[pyclass(name = "BasicAuthDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PyBasicAuthDetector {
     inner: auth_detectors::BasicAuthDetector,
@@ -88,7 +88,7 @@ impl PyBasicAuthDetector {
 // DiscordBotTokenDetector
 // ---------------------------------------------------------------------------
 
-#[pyclass(name = "DiscordBotTokenDetector")]
+#[pyclass(name = "DiscordBotTokenDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PyDiscordBotTokenDetector {
     inner: auth_detectors::DiscordBotTokenDetector,
@@ -128,7 +128,7 @@ impl PyDiscordBotTokenDetector {
 // GitHubTokenDetector
 // ---------------------------------------------------------------------------
 
-#[pyclass(name = "GitHubTokenDetector")]
+#[pyclass(name = "GitHubTokenDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PyGitHubTokenDetector {
     inner: auth_detectors::GitHubTokenDetector,
@@ -168,7 +168,7 @@ impl PyGitHubTokenDetector {
 // GitLabTokenDetector
 // ---------------------------------------------------------------------------
 
-#[pyclass(name = "GitLabTokenDetector")]
+#[pyclass(name = "GitLabTokenDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PyGitLabTokenDetector {
     inner: auth_detectors::GitLabTokenDetector,
@@ -208,7 +208,7 @@ impl PyGitLabTokenDetector {
 // JwtTokenDetector
 // ---------------------------------------------------------------------------
 
-#[pyclass(name = "JwtTokenDetector")]
+#[pyclass(name = "JwtTokenDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PyJwtTokenDetector {
     inner: auth_detectors::JwtTokenDetector,
@@ -254,7 +254,7 @@ impl PyJwtTokenDetector {
 // PrivateKeyDetector
 // ---------------------------------------------------------------------------
 
-#[pyclass(name = "PrivateKeyDetector")]
+#[pyclass(name = "PrivateKeyDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PyPrivateKeyDetector {
     inner: auth_detectors::PrivateKeyDetector,
