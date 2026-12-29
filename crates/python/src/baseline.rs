@@ -26,7 +26,7 @@ fn pydict_to_json_value(dict: &Bound<'_, PyDict>) -> PyResult<Value> {
 }
 
 /// Convert a serde_json Value to a Python object.
-fn json_value_to_py(py: Python<'_>, val: &Value) -> PyResult<PyObject> {
+fn json_value_to_py(py: Python<'_>, val: &Value) -> PyResult<Py<PyAny>> {
     match val {
         Value::Null => Ok(py.None()),
         Value::Bool(b) => Ok(b.into_pyobject(py)?.to_owned().into_any().unbind()),
@@ -104,7 +104,7 @@ fn baseline_load(baseline: &Bound<'_, PyDict>, filename: &str) -> PyResult<PySec
 /// Returns:
 ///     Dict with the parsed baseline contents.
 #[pyfunction]
-fn baseline_load_from_file(py: Python<'_>, filename: &str) -> PyResult<PyObject> {
+fn baseline_load_from_file(py: Python<'_>, filename: &str) -> PyResult<Py<PyAny>> {
     let json_val = engine::baseline::load_from_file(filename)
         .map_err(|e| pyo3::exceptions::PyIOError::new_err(e.to_string()))?;
     json_value_to_py(py, &json_val)
@@ -120,7 +120,7 @@ fn baseline_format_for_output(
     py: Python<'_>,
     secrets: &PySecretsCollection,
     is_slim_mode: bool,
-) -> PyResult<PyObject> {
+) -> PyResult<Py<PyAny>> {
     let json_val = engine::baseline::format_for_output(secrets.inner(), is_slim_mode);
     json_value_to_py(py, &json_val)
 }
@@ -142,7 +142,7 @@ fn baseline_save_to_file(output: &Bound<'_, PyDict>, filename: &str) -> PyResult
 /// Returns:
 ///     Upgraded baseline dict.
 #[pyfunction]
-fn baseline_upgrade(py: Python<'_>, baseline: &Bound<'_, PyDict>) -> PyResult<PyObject> {
+fn baseline_upgrade(py: Python<'_>, baseline: &Bound<'_, PyDict>) -> PyResult<Py<PyAny>> {
     let json_val = pydict_to_json_value(baseline)?;
     let upgraded = engine::baseline::upgrade(&json_val);
     json_value_to_py(py, &upgraded)

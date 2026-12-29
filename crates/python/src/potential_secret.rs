@@ -7,7 +7,7 @@ use serde_json::{Map, Value};
 ///
 /// Exposed as `detect_secrets_rs.PotentialSecret` and mirrors the interface
 /// of `detect_secrets.core.potential_secret.PotentialSecret`.
-#[pyclass(name = "PotentialSecret")]
+#[pyclass(name = "PotentialSecret", from_py_object)]
 #[derive(Clone)]
 pub struct PyPotentialSecret {
     inner: PotentialSecret,

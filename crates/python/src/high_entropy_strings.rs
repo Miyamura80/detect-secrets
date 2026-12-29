@@ -14,7 +14,7 @@ use crate::potential_secret::PyPotentialSecret;
 ///
 /// Detects quoted strings of base64 characters with Shannon entropy above
 /// the configured threshold (default 4.5).
-#[pyclass(name = "Base64HighEntropyString")]
+#[pyclass(name = "Base64HighEntropyString", from_py_object)]
 #[derive(Clone)]
 pub struct PyBase64HighEntropyString {
     inner: high_entropy_strings::Base64HighEntropyString,
@@ -79,7 +79,7 @@ impl PyBase64HighEntropyString {
 /// Detects quoted strings of hex characters with Shannon entropy above
 /// the configured threshold (default 3.0). Applies numeric-only reduction
 /// to reduce false positives from all-digit strings.
-#[pyclass(name = "HexHighEntropyString")]
+#[pyclass(name = "HexHighEntropyString", from_py_object)]
 #[derive(Clone)]
 pub struct PyHexHighEntropyString {
     inner: high_entropy_strings::HexHighEntropyString,

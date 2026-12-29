@@ -11,7 +11,7 @@ repos:
     hooks:
       - id: biome-check
         name: Biome Check
-        entry: bunx @biomejs/biome check --apply .
+        entry: bunx @biomejs/biome check --write .
         language: system
         pass_filenames: false
         always_run: true

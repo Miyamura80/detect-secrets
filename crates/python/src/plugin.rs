@@ -16,7 +16,7 @@ use regex::Regex;
 use crate::potential_secret::PyPotentialSecret;
 
 /// Python wrapper for [`VerifiedResult`].
-#[pyclass(name = "VerifiedResult", eq, eq_int)]
+#[pyclass(name = "VerifiedResult", eq, eq_int, from_py_object)]
 #[derive(Clone, PartialEq, Eq)]
 pub enum PyVerifiedResult {
     VerifiedFalse = 1,
@@ -37,7 +37,7 @@ impl From<VerifiedResult> for PyVerifiedResult {
 /// A concrete regex-based detector exposed to Python for testing the framework.
 ///
 /// Create with a `secret_type` and a list of regex pattern strings.
-#[pyclass(name = "RegexBasedDetector")]
+#[pyclass(name = "RegexBasedDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PyRegexBasedDetector {
     type_name: String,

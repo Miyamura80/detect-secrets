@@ -32,7 +32,7 @@ use serde_json::Value;
 /// on the hot path.
 struct PyCustomPlugin {
     /// Python plugin instance (e.g. `MyPlugin()`).
-    py_obj: PyObject,
+    py_obj: Py<PyAny>,
     /// Cached `secret_type` string — avoids GIL for this common accessor.
     cached_secret_type: String,
     /// Python class name (used for JSON serialization).
@@ -41,7 +41,7 @@ struct PyCustomPlugin {
 
 impl PyCustomPlugin {
     /// Construct a new adapter by instantiating `py_class` with `config` kwargs.
-    fn new(py: Python<'_>, py_class: &PyObject, config: &Value) -> PyResult<Self> {
+    fn new(py: Python<'_>, py_class: &Py<PyAny>, config: &Value) -> PyResult<Self> {
         let class_name: String = py_class.getattr(py, "__name__")?.extract(py)?;
 
         // Build keyword args from config, skipping "name" and "path"
@@ -78,7 +78,7 @@ impl SecretDetector for PyCustomPlugin {
     }
 
     fn analyze_string(&self, input: &str) -> Vec<String> {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             match self.py_obj.call_method1(py, "analyze_string", (input,)) {
                 Ok(result) => {
                     // The Python method returns a generator/iterable of strings.
@@ -101,7 +101,7 @@ impl SecretDetector for PyCustomPlugin {
         // custom per-line logic (e.g. KeywordDetector).  Fall back to the
         // default SecretDetector implementation if the method doesn't exist
         // or returns something we can't parse.
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             match self
                 .py_obj
                 .call_method1(py, "analyze_line", (filename, line, line_number))
@@ -206,10 +206,10 @@ impl SecretDetector for NoOpPlugin {
 ///
 /// The returned factory captures the Python class and, when called,
 /// instantiates it with the given config kwargs via [`PyCustomPlugin`].
-fn create_custom_plugin_factory(py_class: PyObject) -> settings::ExternalPluginFactory {
+fn create_custom_plugin_factory(py_class: Py<PyAny>) -> settings::ExternalPluginFactory {
     Arc::new(
         move |config: &Value| -> Box<dyn SecretDetector + Send + Sync> {
-            Python::with_gil(|py| {
+            Python::attach(|py| {
                 let result: Box<dyn SecretDetector + Send + Sync> =
                     match PyCustomPlugin::new(py, &py_class, config) {
                         Ok(plugin) => Box::new(plugin),
@@ -242,7 +242,7 @@ fn create_custom_plugin_factory(py_class: PyObject) -> settings::ExternalPluginF
 fn find_plugin_classes_in_module(
     py: Python<'_>,
     module: &Bound<'_, PyAny>,
-) -> PyResult<Vec<(String, PyObject)>> {
+) -> PyResult<Vec<(String, Py<PyAny>)>> {
     let inspect = py.import("inspect")?;
     let mut plugins = Vec::new();
 
@@ -317,7 +317,7 @@ fn import_file_as_module<'py>(py: Python<'py>, filename: &str) -> PyResult<Bound
 // Helper: simple JSON→Python value conversion
 // ---------------------------------------------------------------------------
 
-fn json_value_to_py_simple(py: Python<'_>, v: &Value) -> PyObject {
+fn json_value_to_py_simple(py: Python<'_>, v: &Value) -> Py<PyAny> {
     match v {
         Value::Null => py.None(),
         Value::Bool(b) => b.into_pyobject(py).unwrap().to_owned().into_any().unbind(),
@@ -387,7 +387,7 @@ fn load_plugin_from_import_path(py: Python<'_>, import_path: &str) -> PyResult<V
 ///
 /// The class must have `secret_type` (str) and `analyze_string(str)`.
 #[pyfunction]
-fn register_custom_plugin(py: Python<'_>, class_name: String, py_class: PyObject) -> PyResult<()> {
+fn register_custom_plugin(py: Python<'_>, class_name: String, py_class: Py<PyAny>) -> PyResult<()> {
     // Validate that the class looks like a plugin
     let bound = py_class.bind(py);
     if bound.getattr("analyze_string").is_err() {
@@ -447,10 +447,10 @@ fn determine_filter_phase(py: Python<'_>, func: &Bound<'_, PyAny>) -> PyResult<F
 }
 
 /// Create an external filter from a Python function.
-fn create_external_filter(path: String, func_obj: PyObject, phase: FilterPhase) -> ExternalFilter {
+fn create_external_filter(path: String, func_obj: Py<PyAny>, phase: FilterPhase) -> ExternalFilter {
     let filter_fn: engine::scan::ExternalFilterFn =
         Arc::new(move |filename: &str, line: &str, secret: &str| {
-            Python::with_gil(|py| {
+            Python::attach(|py| {
                 let kwargs = PyDict::new(py);
                 match phase {
                     FilterPhase::File => {

@@ -32,7 +32,7 @@ fn json_value_to_pydict<'py>(
     Ok(dict)
 }
 
-#[pyclass(name = "KeywordDetector")]
+#[pyclass(name = "KeywordDetector", from_py_object)]
 #[derive(Clone)]
 pub struct PyKeywordDetector {
     inner: KeywordDetector,

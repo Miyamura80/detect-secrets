@@ -12,7 +12,7 @@ use serde_json::{Map, Value};
 /// Python-visible wrapper around the Rust `Settings`.
 ///
 /// Exposed as `detect_secrets_rs.Settings`.
-#[pyclass(name = "Settings")]
+#[pyclass(name = "Settings", from_py_object)]
 #[derive(Clone)]
 pub struct PySettings {
     inner: settings::Settings,
@@ -256,7 +256,7 @@ fn json_value_to_pydict<'py>(py: Python<'py>, value: &Value) -> PyResult<Bound<'
 }
 
 /// Convert a serde_json `Value` to a Python object.
-fn json_value_to_py<'py>(py: Python<'py>, value: &Value) -> PyResult<PyObject> {
+fn json_value_to_py<'py>(py: Python<'py>, value: &Value) -> PyResult<Py<PyAny>> {
     match value {
         Value::Null => Ok(py.None()),
         Value::Bool(b) => Ok(b.into_pyobject(py)?.to_owned().into_any().unbind()),
@@ -319,9 +319,9 @@ fn py_to_json_value(obj: &Bound<'_, PyAny>) -> PyResult<Value> {
             .unwrap_or(Value::Null))
     } else if let Ok(s) = obj.extract::<String>() {
         Ok(Value::String(s))
-    } else if let Ok(dict) = obj.downcast::<PyDict>() {
+    } else if let Ok(dict) = obj.cast::<PyDict>() {
         pydict_to_json_value(dict)
-    } else if let Ok(list) = obj.downcast::<PyList>() {
+    } else if let Ok(list) = obj.cast::<PyList>() {
         pylist_to_json_array(list)
     } else {
         Ok(Value::String(obj.str()?.to_string()))
